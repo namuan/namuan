@@ -1,6 +1,7 @@
 ---
 name: pi-background-tab-bridge
 description: Use the local Pi Background Tab Bridge to inspect and interact with the user's explicitly approved Chrome tab without activating it. Use for browser tasks through this project's bridge, including snapshots, form entry, clicks, navigation, and checking connection or permissions.
+disable-model-invocation: true
 ---
 
 # Pi Background Tab Bridge
