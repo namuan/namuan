@@ -2,6 +2,7 @@
 venv/
 .venv/
 .DS_Store
+.openidea/
 
 # draw.io temp files
 *.bkp

@@ -31,7 +31,7 @@ path:*.properties
 | [OpenRouter](https://openrouter.ai/chat)
 | [Z.ai](https://chat.z.ai)
 | [Qwen](https://chat.qwen.ai)
-| [Kimi](https://www.kimi.com)
+| [Kimi](https://www.kimi.ai)
 | [NotebookLM](notebooklm.google.com)
 
 ## Book Notes
