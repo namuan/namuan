@@ -151,6 +151,22 @@ function dockerrmi() {
   docker images | grep "$1" | awk '{print "docker rmi --force "$3}' | sh
 }
 
+pi-box() {
+  if [[ "$PWD" == "$HOME" ]]; then
+    echo "Refusing to mount your home directory. cd into a project folder first."
+    return 1
+  fi
+
+  podman run --rm -it \
+    --cpus=4 \
+    --memory=4g \
+    --security-opt=no-new-privileges \
+    --cap-drop=ALL \
+    -v "$PWD:/workspace" \
+    -v pi-sandbox-state:/home/node/.pi/agent \
+    pi-sandbox:latest "$@"
+}
+
 function set_node_proxy() {
   PORT=$1
   export NODE_TLS_REJECT_UNAUTHORIZED=0; export https_proxy=http://localhost:${PORT}; export http_proxy=http://localhost:${PORT};
