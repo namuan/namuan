@@ -78,6 +78,25 @@ function open-llama() {
     --reasoning off
 }
 
+muse-glimmer() {
+  llama-server \
+    -hf unsloth/Muse-Glimmer-1.5-30B-GGUF:UD-Q4_K_XL \
+    -hfd meta-models/Muse-Glimmer-1.5-30B-GGUF:dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf \
+    --offline \
+    --no-mmproj \
+    --spec-type draft-dflash2 \
+    --spec-draft-n-max 7 \
+    -ngl 99 -ngld 99 \
+    -fa on \
+    --jinja \
+    --parallel 1 \
+    --cache-reuse 256 \
+    -c 131072 \
+    -ctk q8_0 -ctv q8_0 \
+    --temp 1.0 --top-p 0.95 --top-k 64 \
+    --host 127.0.0.1 --port 9090
+}
+
 # ----- Define Aliases
 
 
@@ -95,35 +114,6 @@ claude_ds() {
   claude "$@"
 }
 
-function optimize-for-twitter() {
-  local input="$1"
-  local output="${2:-${input%.*}-twitter.mp4}"
-  ffmpeg -i "$input" -vf "scale=1920:-2" -r 30 -c:v libx264 -preset slow -profile:v high -crf 19 -pix_fmt yuv420p -movflags +faststart "$output" -y
-}
-
-function pingme() {
-  osascript -e 'display notification "Command finished" with title "Ping"'
-}
-
-function alert() {
-  osascript -e 'tell app "System Events" to display dialog "Job done"'
-}
-
-function tardir() {
-  DIR=${1}
-  tar zcvf $DIR.tar.gz $DIR
-}
-
-function search_replace() {
-  SOURCE=${1}
-  TARGET=${2}
-  rg "${SOURCE}" -l | xargs sd "$SOURCE" "$TARGET"
-}
-
-function ktx() {
-  kubectl config use-context `kubectl config get-contexts --output='name' | fzf`
-}
-
 ##
 # Quickly starts a webserver from the current directory.
 #
@@ -136,20 +126,8 @@ function serve() {
 }
 
 function f() { find . -iname "*$1*" ;}
-function ffind() { f "$1" | xargs ack --noheading "$2" ;}
-function fopen() { f "$1" | fzf | xargs subl ;}
-function psgrep() { pstree  | grep -v grep | grep "$@" ;}
 function fnote() { grep "$@" ~/notes.txt ;}
-function pskill() { ps -ef | grep "$@" | awk '{print "kill -9 "$2}' | sh ;}
 function h() { history | grep "$@" ;}
-
-function cht() {
-	curl -s https://cht.sh/"$1" | less
-}
-
-function dockerrmi() {
-  docker images | grep "$1" | awk '{print "docker rmi --force "$3}' | sh
-}
 
 pi-box() {
   if [[ "$PWD" == "$HOME" ]]; then
@@ -165,55 +143,6 @@ pi-box() {
     -v "$PWD:/workspace" \
     -v pi-sandbox-state:/home/node/.pi/agent \
     pi-sandbox:latest "$@"
-}
-
-function set_node_proxy() {
-  PORT=$1
-  export NODE_TLS_REJECT_UNAUTHORIZED=0; export https_proxy=http://localhost:${PORT}; export http_proxy=http://localhost:${PORT};
-}
-
-function unset_node_proxy() {
-  unset NODE_TLS_REJECT_UNAUTHORIZED; unset https_proxy; unset http_proxy;
-}
-
-# Create backup copy of file, adding suffix of the date of the file modification (NOT today's date)
-function backup_file() {
-  local FILE=$1
-  cp ${FILE}{,.$(date -r ${FILE} "+%y%m%d")}
-}
-
-function diff_dirs() {
-  local DIR_1=$1
-  local DIR_2=$2
-  diff --side-by-side --suppress-common-lines <(tree ${DIR_1}) <(tree ${DIR_2})
-}
-
-# Search all directories for this directory name.
-function dname() {
-  [ $# -eq 0 ] && echo "$0 'dir_name'" && return 1
-  fd --hidden --follow --exclude .git --type directory "$*"
-}
-
-# Search all files for this filename.
-function fname() {
-  [ $# -eq 0 ] && echo "$0 'file_name'" && return 1
-  fd --hidden --follow --exclude .git --type file "$*"
-}
-
-function json2yaml() {
-  python3 -c "import json,sys,yaml; print(yaml.dump(json.load(sys.stdin)))"
-}
-
-function yaml2json() {
-  python3 -c "import json,sys,yaml; json.dump(yaml.safe_load(sys.stdin), sys.stdout, default=str)"
-}
-
-function pbfilter() {
-  if [ $# -gt 0 ]; then
-      pbpaste | "$@" | pbcopy
-  else
-      pbpaste | pbcopy
-  fi
 }
 
 function pushover() {
@@ -249,25 +178,6 @@ function key() {
         echo "Key added successfully for service: $service_name"
     else
         echo "Failed to add key."
-    fi
-}
-
-function getkey() {
-    if [ -z "$1" ]; then
-        echo "Usage: getkey <service_name>"
-        return 1
-    fi
-
-    local service_name=$1
-    local api_key
-
-    : Retrieve the key from the Keychain
-    api_key=$(security find-generic-password -a "$USER" -s "$service_name" -w 2>/dev/null)
-
-    if [ $? -eq 0 ]; then
-        echo "$api_key"
-    else
-        echo "No key found for service: $service_name"
     fi
 }
 
@@ -325,14 +235,25 @@ killport() {
   echo "✅ Killed. Port $1 is now free."
 }
 
-qwencode() {
-    # Set the required environment variables for Qwen (local endpoint)
-    export OPENAI_API_KEY="anything"
-    export OPENAI_BASE_URL="http://127.0.0.1:9090/v1"
-    export OPENAI_MODEL="anything"
+qwen-coder() {
+  local MODEL="$HOME/code-reference/AirMind/models/Qwen4-35B-A3B-UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
 
-    # Run qwen with any arguments passed to the function
-    qwen "$@"
+  llama-server \
+    -m "$MODEL" \
+    --alias qwen4-coder \
+    --load-mode mmap \
+    --lazy-mode on \
+    -ot per_layer_token_embd=CPU \
+    -ngl auto \
+    -c 65536 \
+    -np 1 \
+    --jinja \
+    --spec-type draft-mtp \
+    --spec-draft-n-max 2 \
+    --offline \
+    --cors-origins localhost \
+    --host 127.0.0.1 \
+    --port 9090
 }
 
 # ----- Define custom bash functions
