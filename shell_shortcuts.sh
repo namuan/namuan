@@ -181,6 +181,24 @@ function key() {
     fi
 }
 
+function getkey() {
+    if [ -z "$1" ]; then
+        echo "Usage: getkey <service_name>"
+        return 1
+    fi
+
+    local service_name=$1
+    local api_key
+
+    api_key=$(security find-generic-password -a "$USER" -s "$service_name" -w 2>/dev/null)
+
+    if [ $? -eq 0 ]; then
+        echo "$api_key"
+    else
+        echo "No key found for service: $service_name"
+    fi
+}
+
 function blogsearch() {
   local query="$1"
 
