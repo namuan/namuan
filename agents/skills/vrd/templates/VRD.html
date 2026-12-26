@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="VRD 0.8.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237c3aed'/%3E%3Cpath d='M9 9l7 15 7-15' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>Group order</title>
+<meta name="description" content="VRD (Visual Requirements Doc) for Group order: every screen in story order and per platform, each tied to its changes.">
+<style>
+/* PAGE FRAME: hero, storyboard, pop-up, All changes, tiles. Neutral on purpose: only the screens wear the app's look.
+   Violet (--vrd) is the reviewer's ink: arrows, the click ring and change notes. Do not edit per feature. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#161618);--ink:light-dark(#1a1a1a,#f5f5f7);--mute:light-dark(#62626a,#b5b5bd);--line:light-dark(#e6e6ec,rgba(255,255,255,.1));--card:light-dark(#fdfdfe,#1e1e21);--soft:light-dark(#f4f4f7,#202024);--chip:light-dark(#e5e5ea,#2a2a2e);--ext:light-dark(#f7f8fa,#1b1c20);--vrd:light-dark(#7c3aed,#a78bfa);--ok:light-dark(#1e9e57,#4ae88c);--okt:light-dark(#137240,#4ae88c);--warn:light-dark(#c77a00,#ffb84d);--warnt:light-dark(#7d4f00,#ffb84d);--bad:light-dark(#d23b2b,#ff6b6b);--badt:light-dark(#a8241a,#ff8a80);--frame:light-dark(#1a1a1a,#3a3a3e);--blue:light-dark(#2f6fed,#5b8cff)}
+:root[data-scheme=light]{color-scheme:light}:root[data-scheme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+code{overflow-wrap:anywhere}
+a{color:inherit;text-underline-offset:3px}
+.wrap{max-width:1240px;margin-inline:auto}
+.kick{font-size:14px;color:var(--mute);margin:0 0 10px;font-weight:600}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.04;letter-spacing:-.025em;font-weight:800;margin:0 0 12px;text-wrap:balance}
+.tldr{margin:16px 0 20px;border:1px solid var(--line);border-radius:16px;padding:12px 16px 14px;background:var(--card);max-width:620px}
+.tldr h2{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--vrd);margin:0 0 6px}
+.tldr dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:15px;line-height:1.4}
+.tldr dt{font-size:13px;font-weight:700;color:var(--mute);padding-top:1px}
+.tldr dd{margin:0}
+.probs{background:color-mix(in srgb,var(--bad) 12%,var(--bg));border-bottom:2px solid var(--bad);padding:12px max(5vw,16px);font-size:14px}
+.probs ul{margin:4px 0 0;padding-left:18px}
+.hero{padding:clamp(24px,4vw,52px) max(5vw,16px) clamp(24px,3vw,40px)}
+.hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,64px);align-items:center}
+.dia{display:grid;align-items:center;gap:0;background:var(--soft);border-radius:22px;padding:clamp(16px,2.4vw,30px)}
+.dn{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.dn.ext{border:1.5px dashed color-mix(in srgb,var(--ink) 32%,transparent);background:var(--ext);box-shadow:none}
+.dn .av{width:46px;height:46px;font-size:15px;margin-bottom:4px}
+.dl{font-size:13px;color:var(--mute);line-height:1.3}
+.dn b{font-size:clamp(22px,2.4vw,30px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.dn small{font-size:12px;color:var(--mute);line-height:1.3}
+.darr{height:2px;background:var(--vrd);position:relative;margin:0 6px}
+.darr::after{content:"";position:absolute;right:-1px;top:50%;transform:translateY(-50%);border-left:9px solid var(--vrd);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.ddown{justify-self:center;width:2px;height:26px;background:var(--vrd);position:relative;margin-top:6px}
+.ddown::after{content:"";position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);border-top:9px solid var(--vrd);border-left:6px solid transparent;border-right:6px solid transparent}
+.av{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.av.k-other{background:var(--blue);color:#fff}
+.av.k-app{background:var(--vrd);color:#fff}
+.av.k-ext{background:var(--bg);color:var(--ink);border:1.5px dashed var(--mute)}
+.sec{padding:clamp(28px,4vw,52px) max(5vw,16px)}
+.sec.soft{background:var(--soft)}
+.sechead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:16px}
+.sechead h2{font-size:clamp(22px,2.4vw,28px);letter-spacing:-.015em;margin:0;line-height:1.2}
+.sechead p{margin:0;color:var(--mute);font-size:15px}
+.tabs-p{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px}
+.tabs-p button{flex:none;font:inherit;font-size:15px;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:8px 16px;cursor:pointer;min-height:44px}
+.tabs-p button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:13px;color:var(--mute);margin:12px 0 4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .lk{margin-left:auto;font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--soft);border:0;border-radius:999px;padding:6px 12px;cursor:pointer;min-height:32px}
+.lx{display:inline-block;width:20px;height:14px;border-radius:4px;border:1.5px dashed var(--mute)}
+.chap{margin-top:24px}
+.chh{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.chh::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));gap:16px}
+.sc{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg);transition:transform .15s,box-shadow .15s}
+.sc:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.09)}
+.thumb{height:260px;background:var(--soft);display:grid;place-items:center;overflow:hidden}
+.thumb .hot{outline:none;animation:none}
+.shot{width:640px}
+.shot:has(>[data-frame=phone]){width:292px}
+.cap{display:flex;gap:10px;align-items:flex-start;padding:10px 12px 12px}
+.num{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--soft)}
+.ct b{display:block;font-size:15px;line-height:1.3}
+.ct small{display:block;font-size:13px;color:var(--mute);margin-top:2px;line-height:1.3}
+.flags{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px;pointer-events:none}
+.flag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.flag.ext{background:var(--bg);border:1px dashed var(--mute);color:var(--mute)}
+.flag.fq{background:var(--bg);border:1px solid var(--warn);color:var(--warnt)}
+.cover{position:absolute;inset:0;width:100%;border:0;background:none;cursor:zoom-in;border-radius:16px;padding:0}
+.cover:focus-visible,.tabs-p button:focus-visible,.cb:focus-visible,.hot:focus-visible,.vx:focus-visible,.lk:focus-visible{outline:3px solid var(--vrd);outline-offset:2px}
+.cb{font:inherit;font-size:14px;font-weight:600;border-radius:12px;padding:10px 18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:8px}
+.cb.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cb:disabled{opacity:.4;cursor:default}
+.cb svg{width:14px;height:14px}
+dialog#viewer{width:min(1200px,96vw);height:min(880px,94vh);max-width:none;max-height:none;padding:0;border:0;border-radius:20px;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden}
+dialog#viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+dialog#viewer::backdrop{background:rgba(10,10,12,.6)}
+.vbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.vbar b{color:var(--ink)}
+.vx{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:18px;cursor:pointer}
+.tag{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.tag.ours{border:1px solid var(--vrd);color:var(--ink)}
+.tag.ext{border:1px dashed var(--mute)}
+.vbody{display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
+.vstage{container-type:inline-size;background:var(--soft);display:grid;place-items:center;padding:clamp(12px,2vw,28px);overflow:auto;min-height:0}
+.vstage .shot:not(:has(>[data-frame=phone])){width:min(780px,100%)}
+.vnotes{overflow:auto;padding:20px 22px;border-left:1px solid var(--line)}
+.vnotes h2{font-size:clamp(20px,2vw,25px);line-height:1.2;letter-spacing:-.01em;margin:0 0 8px;text-wrap:balance}
+.see{margin:0 0 16px;font-size:15px}
+.chg{border:1px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--card)}
+.chg h3{font-size:13px;margin:6px 0 2px;color:var(--mute)}
+.cr{padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.chg h3+.cr{border-top:0}
+.facts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:14px;background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:12px}
+.facts b{text-align:right}
+.facts small{grid-column:1/-1;color:var(--mute);font-size:12px}
+.q{margin-top:12px;border:1px dashed var(--warn);border-radius:12px;padding:10px 12px;font-size:14px}
+.q b{display:block;color:var(--warnt)}
+details.how{margin-top:12px;font-size:14px}
+details.how summary{cursor:pointer;font-weight:600;color:var(--mute);padding:6px 0}
+details.how ul{margin:2px 0 0;padding-left:18px}
+details.how li{margin:4px 0}
+.also{font-size:13px;color:var(--mute);margin:14px 0 0}
+.also button{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--soft);border:0;border-radius:999px;padding:4px 10px;cursor:pointer;margin:2px}
+.vctrl{display:flex;justify-content:flex-end;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+.kan{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:16px;align-items:start}
+.col{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px}
+.col h3{font-size:14px;margin:2px 4px 4px;display:flex;justify-content:space-between}
+.col h3 span{color:var(--mute)}
+.wks{list-style:none;margin:4px 0 0;padding:0}
+.wk{display:block;width:100%;padding:6px 4px;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:14px;line-height:1.35;color:inherit;text-align:left;cursor:pointer}.wks li:first-child .wk{border-top:0}.wk:hover{text-decoration:underline}
+.lt{padding:8px 12px;border:1px dashed var(--line);border-radius:12px;margin-top:8px;font-size:14px;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile span{display:block;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.tile b{display:block;font-size:15px;margin-top:4px;line-height:1.35}
+.qd{border-top:1px solid var(--line)}
+.qd:last-child{border-bottom:1px solid var(--line)}
+.qd summary{display:flex;align-items:center;gap:12px;padding:12px 4px;cursor:pointer;list-style:none;font-weight:600}
+.qd summary::-webkit-details-marker{display:none}
+.qd summary::before{content:"+";flex:none;width:24px;height:24px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700}
+.qd[open] summary::before{content:"–"}
+.qt{flex:1}
+.qw{font-size:13px;color:var(--mute);font-weight:500;white-space:nowrap}
+.qb{padding:0 4px 14px 40px;font-size:15px;color:var(--mute)}
+.qb button{font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--soft);border:0;border-radius:999px;padding:4px 12px;cursor:pointer;margin-left:4px}
+/* reviewer's ink on top of the screens */
+.hot{cursor:pointer;outline:3px solid var(--vrd);outline-offset:3px;animation:ring 1.6s ease-out infinite;transition:transform .15s}
+.hot.press{transform:scale(.94)}
+@keyframes ring{0%{box-shadow:0 0 0 3px var(--bg),0 0 0 3px color-mix(in srgb,var(--vrd) 60%,transparent)}100%{box-shadow:0 0 0 3px var(--bg),0 0 0 16px transparent}}
+.anno{border:1.5px dashed var(--vrd);border-radius:10px;padding:7px 10px;font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:color-mix(in srgb,var(--vrd) 6%,var(--bg))}
+.anno b{display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.mockerr{padding:16px;border:2px solid var(--bad);border-radius:12px;color:var(--badt);font-size:14px}
+/* frames: a browser window or a phone. The app inside reads THEME through --a-* properties set by KIT. */
+.f-desk{width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.f-desk.ext{border:1.5px dashed color-mix(in srgb,var(--ink) 32%,transparent);box-shadow:none}
+.chrome{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute);white-space:nowrap;background:var(--soft)}
+.chrome i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--chip)}
+.chrome span{overflow:hidden;text-overflow:ellipsis;margin-left:6px}
+.f-phone{width:100%;border:9px solid var(--frame);border-radius:42px;overflow:hidden;background:var(--frame)}
+.f-phone.android{border-radius:28px}
+.f-phone.ext{outline:2px dashed var(--mute);outline-offset:4px}
+/* APP KIT: screens in the app's own look. Shape lives here, values come from THEME. Tune a project's shapes in THEME.css. */
+.app{font-family:var(--a-font);font-size:14px;line-height:1.4;color:var(--a-text);background:var(--a-bg);text-align:left;-webkit-font-smoothing:antialiased}
+.f-desk .app{min-height:340px}
+.f-phone .app{display:flex;flex-direction:column;min-height:540px;border-radius:33px;overflow:hidden}
+.f-phone.android .app{border-radius:19px}
+.a-status{display:flex;justify-content:space-between;align-items:center;padding:10px 20px 4px;font-size:12px;font-weight:600}
+.a-island{width:80px;height:22px;border-radius:12px;background:#000}
+.a-cam{width:11px;height:11px;border-radius:50%;background:#000}
+.a-sig{display:flex;align-items:flex-end;gap:2px}
+.a-sig i{width:3px;background:currentColor;border-radius:1px}
+.a-sig i:nth-child(1){height:5px}.a-sig i:nth-child(2){height:7px}.a-sig i:nth-child(3){height:9px}
+.a-sig b{width:18px;height:9px;border:1.5px solid currentColor;border-radius:3px;margin-left:4px}
+.a-url{margin:4px 12px 2px;padding:6px 10px;border-radius:10px;background:var(--a-surface);font-size:12px;color:var(--a-muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-screen{padding:6px 14px 12px;display:flex;flex-direction:column;gap:10px;flex:1}
+.a-home{width:110px;height:4px;border-radius:2px;background:var(--a-text);opacity:.4;margin:6px auto 8px;flex:none}
+.a-tabbar{display:flex;border-top:1px solid var(--a-line);background:var(--a-card);padding:7px 4px 2px;flex:none}
+.a-tabbar span{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--a-muted)}
+.a-tabbar i{width:20px;height:20px;border-radius:6px;border:2px solid currentColor}
+.a-tabbar .on{color:var(--a-primary);font-weight:600}
+.a-tabbar .on i{background:currentColor}
+.android .a-tabbar{border-top:0;background:var(--a-surface);padding:10px 4px 4px}
+.android .a-tabbar i{border-radius:50%}
+.android .a-tabbar .on i{box-shadow:0 0 0 4px var(--a-surface),0 0 0 9px color-mix(in srgb,var(--a-primary) 22%,transparent)}
+.a-shell{display:grid;grid-template-columns:136px minmax(0,1fr);min-height:340px}
+.a-side{border-right:1px solid var(--a-line);padding:calc(var(--a-s)*3) calc(var(--a-s)*2);display:flex;flex-direction:column;gap:2px;font-size:13px;background:var(--a-surface)}
+.a-logo{display:flex;align-items:center;gap:8px;font-weight:var(--a-head);font-size:15px;padding:0 6px 10px;white-space:nowrap}
+.a-side span{padding:6px 8px;border-radius:var(--a-r-control);color:var(--a-muted)}
+.a-side .on{background:color-mix(in srgb,var(--a-primary) 12%,transparent);color:var(--a-text);font-weight:600}
+.a-main,.a-page{padding:calc(var(--a-s)*4);display:flex;flex-direction:column;gap:calc(var(--a-s)*3)}
+.a-mark{width:22px;height:22px;border-radius:7px;background:var(--a-primary);color:var(--a-on-primary);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.a-nav{display:flex;flex-direction:column;gap:2px}
+.a-back{font-size:15px;color:var(--a-primary)}
+.ios .a-back::before{content:"‹ "}
+.a-title{font-size:26px;font-weight:var(--a-head);letter-spacing:-.02em;line-height:1.15;margin:0}
+.android .a-nav{flex-direction:row;align-items:center;gap:14px;min-height:40px}
+.android .a-back{font-size:0;color:var(--a-text)}
+.android .a-back::before{content:"←";font-size:20px}
+.android .a-title,.web .a-title{font-size:20px}
+.a-h{font-size:17px;font-weight:var(--a-head);margin:0;letter-spacing:-.01em;line-height:1.25}
+.a-p{margin:0;font-size:14px}
+.a-m{margin:0;font-size:13px;color:var(--a-muted)}
+.a-btns{display:flex;flex-wrap:wrap;gap:8px}
+.a-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:14px;font-weight:600;line-height:1.2;border-radius:var(--a-r-button);padding:calc(var(--a-s)*2.25) calc(var(--a-s)*4);border:1px solid transparent;white-space:nowrap;color:var(--a-text);background:none}
+.a-btn.primary{background:var(--a-primary);color:var(--a-on-primary)}
+.a-btn.secondary{background:var(--a-card);border-color:var(--a-line)}
+.a-btn.ghost{color:var(--a-primary)}
+.a-btn.danger{color:var(--a-bad);border-color:var(--a-line);background:var(--a-card)}
+.a-btn.wide{width:100%}
+.a-card{background:var(--a-card);border:1px solid var(--a-line);border-radius:var(--a-r-card);padding:calc(var(--a-s)*3.5);display:flex;flex-direction:column;gap:8px}
+.ios .a-card,.android .a-card{border:0;background:var(--a-surface)}
+.a-lhead{font-size:11px;color:var(--a-muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600;margin:4px 0 -6px 12px}
+.a-list{background:var(--a-card);border:1px solid var(--a-line);border-radius:var(--a-r-card);overflow:hidden}
+.ios .a-list{border:0;background:var(--a-surface)}
+.a-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--a-line);font-size:14px}
+.a-row:first-child{border-top:0}
+.a-rl{display:flex;align-items:center;gap:10px}
+.a-row small{display:block;color:var(--a-muted);font-size:12px}
+.a-row>span:last-child:not(:first-child){flex:none;text-align:right;color:var(--a-muted)}
+.a-field{display:flex;flex-direction:column;gap:4px}
+.a-label{font-size:12px;color:var(--a-muted);font-weight:500}
+.a-input{border:1px solid var(--a-line);border-radius:var(--a-r-control);padding:8px 11px;font-size:14px;background:var(--a-card);color:var(--a-text)}
+.a-badge{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap;background:color-mix(in srgb,var(--a-muted) 16%,transparent);color:var(--a-text)}
+.a-badge.ok{background:color-mix(in srgb,var(--a-ok) 16%,transparent);color:color-mix(in srgb,var(--a-ok) 70%,var(--a-text))}
+.a-badge.warn{background:color-mix(in srgb,var(--a-warn) 18%,transparent);color:color-mix(in srgb,var(--a-warn) 70%,var(--a-text))}
+.a-badge.bad{background:color-mix(in srgb,var(--a-bad) 16%,transparent);color:color-mix(in srgb,var(--a-bad) 75%,var(--a-text))}
+.a-badge.primary{background:var(--a-primary);color:var(--a-on-primary)}
+.a-push{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1px 10px;align-items:center;padding:10px 12px;border-radius:18px;background:color-mix(in srgb,var(--a-surface) 90%,var(--a-text));box-shadow:0 4px 14px rgba(0,0,0,.12);font-size:13px}
+.a-push .a-mark{grid-row:span 2;width:30px;height:30px;border-radius:8px}
+.a-push small{color:var(--a-muted);font-size:11px}
+.a-push p{margin:0;grid-column:2/-1}
+.android .a-push{background:var(--a-card);border:1px solid var(--a-line);border-radius:20px}
+.a-toast{align-self:center;font-size:13px;font-weight:600;background:var(--a-text);color:var(--a-bg);border-radius:999px;padding:6px 12px}
+.a-seg{display:flex;gap:2px;padding:2px;background:var(--a-surface);border-radius:var(--a-r-control);font-size:13px}
+.a-seg span{flex:1;text-align:center;padding:5px 8px;border-radius:var(--a-r-control);color:var(--a-muted)}
+.a-seg .on{background:var(--a-card);color:var(--a-text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.a-photo{border-radius:var(--a-r-card);background:linear-gradient(135deg,color-mix(in srgb,var(--a-ok) 30%,var(--a-surface)),color-mix(in srgb,var(--a-primary) 20%,var(--a-surface)));display:grid;place-items:center;font-size:44px;aspect-ratio:4/3;position:relative}
+.a-photo small{position:absolute;left:8px;bottom:6px;font-size:11px;font-weight:600;color:var(--a-text)}
+.a-av{width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--a-primary) 14%,var(--a-card));color:var(--a-text);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.a-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--a-line);flex:none;display:inline-grid;place-items:center;font-size:12px;font-weight:800;color:var(--a-on-primary)}
+.a-check.on{background:var(--a-primary);border-color:var(--a-primary)}
+.a-bubble{max-width:82%;padding:8px 12px;border-radius:18px;background:var(--a-surface);font-size:14px;align-self:flex-start}
+.a-bubble.me{align-self:flex-end;background:var(--a-primary);color:var(--a-on-primary)}
+.a-dialog{background:var(--a-card);border-radius:calc(var(--a-r-card) * 1.6);padding:18px;box-shadow:0 12px 32px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:8px;margin:auto 0}
+.a-dialog .a-btns{justify-content:flex-end}
+@container (max-width:540px){.a-shell{grid-template-columns:minmax(0,1fr)}.a-side{display:none}}
+[hidden]{display:none!important}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.ovl button:focus-visible{outline:3px solid var(--vrd);outline-offset:2px}
+dialog#workDlg{width:min(1100px,96vw);max-width:none;max-height:min(880px,94vh);padding:0;border:0;border-radius:20px;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden}
+dialog#workDlg[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+dialog#workDlg::backdrop{background:rgba(10,10,12,.6)}
+.wkhead{display:flex;align-items:flex-start;gap:12px;padding:16px 12px 14px 20px;border-bottom:1px solid var(--line)}
+.wkhead>div{flex:1}
+.wkhead h2{margin:0;font-size:22px;letter-spacing:-.01em}
+.wkhead p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.wkbody{overflow:auto;padding:16px 20px 20px;background:var(--soft)}
+.playbox{margin:0 0 14px;max-width:620px}
+.playh{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--vrd);margin:0 0 8px}
+.play{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:8px}
+.pb{font:inherit;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 12px 8px 8px;min-height:54px;cursor:pointer}
+.pb:hover{border-color:var(--vrd)}
+.pb:focus-visible{outline:3px solid var(--vrd);outline-offset:2px}
+.pb b{display:block;font-size:14px;line-height:1.2}
+.pb small{display:block;font-size:12px;color:var(--mute);line-height:1.25}
+.pb .av{width:36px;height:36px;font-size:13px}
+.pb .av svg{width:14px;height:14px}
+.pb.all{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pb.all small{color:color-mix(in srgb,var(--bg) 72%,transparent)}
+.pb.all .av{background:var(--bg);color:var(--ink)}
+#vWho{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+#vWho:empty{display:none}
+#vWho .av{width:26px;height:26px;font-size:10px}
+.prog{display:flex;gap:3px;flex:1;max-width:240px}
+.prog i{flex:1;max-width:18px;height:5px;border-radius:3px;background:var(--chip)}
+.prog i.done{background:color-mix(in srgb,var(--vrd) 45%,var(--bg))}
+.prog i.on{background:var(--vrd)}
+.endc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;width:min(560px,100cqi);padding:8px}
+.endc>.av{width:72px;height:72px;font-size:24px}
+.endc h2{margin:0;font-size:clamp(24px,2.8vw,32px);letter-spacing:-.015em}
+.endc>p{margin:0;color:var(--mute)}
+.endc .kick{margin:4px 0 0;color:var(--vrd)}
+.endc .play{width:100%;text-align:left}
+.endc .playh{margin:14px 0 6px}
+.recap{margin:4px 0 0;padding-left:22px;font-size:14px}
+.recap li{margin:6px 0}
+.recap button{font:inherit;background:none;border:0;padding:0;color:var(--ink);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.ovs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.ov{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.4;display:flex;flex-direction:column;gap:8px}
+.ov p{margin:0}
+.ovh span{display:block;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.ovh b{font-size:16px}
+.ovp{border-radius:10px;padding:6px 10px;background:var(--soft)}
+.ovp b{margin-right:6px}
+.ovp.ask{background:none;border:1px dashed var(--warn)}
+.ovp.ask b{color:var(--warnt)}
+.ovl{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto}
+.ovl button{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--soft);border:0;border-radius:999px;padding:4px 12px;cursor:pointer;min-height:32px}
+.flag.fo{background:var(--bg);border:1px solid var(--vrd);color:var(--ink)}
+.q.ovq{border-color:var(--vrd)}
+.q.ovq b{color:var(--ink)}
+@media(max-width:960px){.hero-in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){dialog#viewer{width:100vw;height:100dvh;border-radius:0}dialog#workDlg{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.vbody{display:block;overflow:auto}.vstage,.vnotes{overflow:visible}.vnotes{border-left:0;border-top:1px solid var(--line)}.kan{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.thumb{height:200px}.cap{padding:8px 8px 10px;gap:6px}.num{width:24px;height:24px;font-size:11px}.ct b{font-size:13px}.ct small{font-size:12px}.flags{top:6px;left:6px}.flag{font-size:10px;padding:2px 6px}}
+@media(max-width:560px){.dia{display:flex;flex-direction:column;align-items:stretch;gap:0}.darr,.ddown{width:2px;height:22px;margin:6px auto;align-self:center}.darr::after{right:auto;top:auto;bottom:-1px;left:50%;transform:translateX(-50%);border:0;border-top:9px solid var(--vrd);border-left:6px solid transparent;border-right:6px solid transparent}.dn.br{margin-left:28px}}
+.pnote{display:none;padding:0 12px 12px;font-size:12px;color:var(--mute)}
+.pnote p{margin:0 0 4px}.pnote ul{margin:0;padding-left:16px}
+@media print{.playbox,#watch,#openWork,#scheme,.tabs-p,.cover,#viewer,#workClose{display:none!important}#workDlg{display:block!important;position:static!important;width:auto!important;max-height:none!important;margin:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}.wkbody{overflow:visible}.sc,.wkg,.tile,.qd,.tldr,.dia{break-inside:avoid}.sc:hover{transform:none;box-shadow:none}.pnote{display:block}.hot{animation:none}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media(prefers-reduced-motion:reduce){.hot{animation:none}.sc{transition:none}.sc:hover{transform:none}}
+</style>
+</head>
+<body>
+<div id="probs"></div>
+<header class="hero"><div class="wrap hero-in" id="hero"></div></header>
+
+<section class="sec" id="flow"><div class="wrap">
+  <div class="sechead"><h2>The flow, screen by screen</h2><p id="flowSub"></p></div>
+  <div class="tabs-p" role="tablist" aria-label="Platform" id="tabs"></div>
+  <div class="legend" id="legend"></div>
+  <div id="board" role="tabpanel" aria-label="Screens"></div>
+</div></section>
+
+<section class="sec soft" id="overlaps"><div class="wrap">
+  <div class="sechead"><h2>Overlaps with what we have</h2><p>Features the app has today that this one touches. Check each one.</p></div>
+  <div class="ovs" id="ovs"></div>
+</div></section>
+
+<section class="sec" id="decisions"><div class="wrap">
+  <div class="sechead"><h2>Decisions</h2></div>
+  <div class="tiles" id="dec"></div>
+</div></section>
+
+<section class="sec" id="questions"><div class="wrap">
+  <div class="sechead"><h2>Open questions</h2><p>Click one to see where it stands.</p></div>
+  <div id="qs"></div>
+</div></section>
+
+<dialog id="workDlg" aria-labelledby="workTitle">
+  <div class="wkhead"><div><h2 id="workTitle">All changes</h2><p>Every change from the screens, per platform. Once the team agrees, these split into tickets. Click a line to open its screen.</p></div><button type="button" class="vx" id="workClose" aria-label="Close">✕</button></div>
+  <div class="wkbody"><div class="kan" id="kan"></div></div>
+</dialog>
+
+
+<dialog id="viewer" aria-labelledby="vTitle">
+  <div class="vbar"><span id="vWho"></span><span id="vCount"></span><span class="prog" id="vProg" aria-hidden="true"></span><span class="tag" id="vTag"></span><button type="button" class="vx" id="vClose" aria-label="Close">✕</button></div>
+  <div class="vbody"><div class="vstage" id="vStage"><div id="vScreen"></div></div><aside class="vnotes" id="vNotes" aria-live="polite"></aside></div>
+  <div class="vctrl"><button type="button" class="cb" id="vPrev">Back</button><button type="button" class="cb" id="vPlay" aria-pressed="false"></button><button type="button" class="cb dark" id="vNext">Next</button></div>
+</dialog>
+
+<!-- THEME: the app's own look. Filled once per project from its design system and kept in docs/vrd/theme.js; every VRD of
+  the project carries the same block. Any key left out falls back to the neutral look in KIT. See SKILL.md, step 1. -->
+<script id="vrd-theme">
+const THEME={
+  source:"the neutral look, no design system read yet",
+  app:{name:"Sample",mark:"S"},
+  font:{family:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',url:"",heading:700},
+  radius:{control:10,button:10,card:14},
+  space:4,
+  color:{
+    light:{bg:"#ffffff",card:"#ffffff",surface:"#f4f4f5",text:"#18181b",muted:"#71717a",line:"#e4e4e7",primary:"#18181b",onPrimary:"#fafafa",ok:"#16a34a",warn:"#d97706",bad:"#dc2626"},
+    dark:{bg:"#0b0b0d",card:"#18181b",surface:"#1f1f23",text:"#fafafa",muted:"#a1a1aa",line:"#2e2e33",primary:"#fafafa",onPrimary:"#18181b",ok:"#4ade80",warn:"#fbbf24",bad:"#f87171"}},
+  nav:{web:["Restaurants","Orders","Account"],ios:["Home","Search","Orders","Account"],android:["Home","Search","Orders","Account"]},
+  web:{},
+  ios:{},
+  android:{radius:{button:999}},
+  css:``,
+  ui:{}
+};
+</script>
+
+<!-- KIT: frames and app helpers. Reads THEME; never edit it per feature or per project. -->
+<script id="vrd-kit">
+const VRD=(()=>{
+const NEUTRAL={source:"the neutral look, no design system read yet",app:{name:"App",mark:"A"},font:{family:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',url:"",heading:700},radius:{control:10,button:10,card:14},space:4,
+  color:{light:{bg:"#ffffff",card:"#ffffff",surface:"#f4f4f5",text:"#18181b",muted:"#71717a",line:"#e4e4e7",primary:"#18181b",onPrimary:"#fafafa",ok:"#16a34a",warn:"#d97706",bad:"#dc2626"},
+    dark:{bg:"#0b0b0d",card:"#18181b",surface:"#1f1f23",text:"#fafafa",muted:"#a1a1aa",line:"#2e2e33",primary:"#fafafa",onPrimary:"#18181b",ok:"#4ade80",warn:"#fbbf24",bad:"#f87171"}},
+  nav:{web:[],ios:[],android:[]}};
+const merge=(a,b)=>{const isO=o=>o&&typeof o==="object"&&!Array.isArray(o);if(!isO(b))return b===undefined?a:b;const o={...a};for(const k in b)o[k]=isO(a&&a[k])&&isO(b[k])?merge(a[k],b[k]):b[k];return o};
+let theme;try{theme=THEME}catch(e){}
+const themeOk=!!theme&&typeof theme==="object",c=(themeOk&&theme.color)||{},noDark=!!(c.light&&!c.dark);
+const lookOf=(base,over)=>{const t=merge(base,over||{});if(noDark)t.color.dark=t.color.light;return t};
+const LOOK=lookOf(NEUTRAL,themeOk?theme:{});
+const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
+// a THEME color must paint on its own: hex, a color function or a color name, never var(), which the page cannot resolve
+const isColor=v=>typeof v==="string"&&!/var\(/i.test(v)&&(/^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(v)||/^(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(.+\)$/is.test(v)||/^[a-z]+$/i.test(v));
+{
+  const kebab=k=>k.replace(/[A-Z]/g,m=>"-"+m.toLowerCase());
+  const vars=t=>{const L=t.color.light,D=t.color.dark||L;return[...Object.keys(L).map(k=>`--a-${kebab(k)}:light-dark(${L[k]},${D[k]??L[k]})`),
+    `--a-font:${t.font.family}`,`--a-head:${t.font.heading}`,`--a-r-control:${t.radius.control}px`,`--a-r-button:${t.radius.button??t.radius.control}px`,`--a-r-card:${t.radius.card}px`,`--a-s:${t.space}px`].join(";")};
+  const s=document.createElement("style");s.id="vrd-look";
+  s.textContent=`.app{${vars(LOOK)}}`+["web","ios","android"].map(p=>`.app.${p}{${vars(lookOf(LOOK,LOOK[p]))}}`).join("")+`.app.neutral{${vars(NEUTRAL)}}\n`+(LOOK.css||"");
+  document.head.append(s);
+  if(LOOK.font.url){const l=document.createElement("link");l.rel="stylesheet";l.href=LOOK.font.url;document.head.append(l)}
+}
+// frames: ours wear THEME (class "ours"); ext is another company's page in the neutral look
+const chrome=t=>`<div class="chrome"><i></i><i></i><i></i><span>${t}</span></div>`;
+const statusBar=p=>`<div class="a-status"><span>9:41</span><i class="${p==="android"?"a-cam":"a-island"}"></i><span class="a-sig"><i></i><i></i><i></i><b></b></span></div>`;
+const tabBar=(p,on,items)=>{const n=items||LOOK.nav[p]||[];return n.length?`<div class="a-tabbar">${n.map(x=>`<span${x===on?' class="on"':""}><i></i>${x}</span>`).join("")}</div>`:""};
+const phone=(dev,cls,top,inner,bottom="")=>`<div class="f-phone ${dev}" data-frame="phone"><div class="${cls}">${statusBar(dev)}${top}<div class="a-screen">${inner}</div>${bottom}<div class="a-home"></div></div></div>`;
+const ios=(inner,o={})=>phone("ios","app ours ios","",inner,o.tab!==undefined?tabBar("ios",o.tab,o.items):"");
+const android=(inner,o={})=>phone("android","app ours android","",inner,o.tab!==undefined?tabBar("android",o.tab,o.items):"");
+const web=(where,inner,o={})=>o.phone?phone("ios","app ours web",`<div class="a-url">${where}</div>`,inner):
+  `<div class="f-desk" data-frame="desk">${chrome(where)}<div class="app ours web">${o.nav!==undefined?`<div class="a-shell"><div class="a-side"><div class="a-logo"><span class="a-mark">${LOOK.app.mark}</span>${LOOK.app.name}</div>${(o.items||LOOK.nav.web||[]).map(x=>`<span${x===o.nav?' class="on"':""}>${x}</span>`).join("")}</div><div class="a-main">${inner}</div></div>`:`<div class="a-page">${inner}</div>`}</div></div>`;
+const ext=(where,inner,o={})=>o.phone?phone("ios ext","app neutral",`<div class="a-url">${where}</div>`,inner):
+  `<div class="f-desk ext" data-frame="desk">${chrome(where)}<div class="app neutral"><div class="a-page">${inner}</div></div></div>`;
+// app helpers: the app's button, card, list row, input, nav bar, tab bar and friends. THEME.ui replaces any of them.
+const UI={
+  btn:(t,kind="primary",o={})=>o.hot?`<button type="button" class="a-btn ${kind}${o.wide?" wide":""} hot">${t}</button>`:`<span class="a-btn ${kind}${o.wide?" wide":""}">${t}</span>`,
+  hot:(t,kind="primary",o={})=>{const h=UI.btn(t,kind,{...o,hot:true});return /class="[^"]*\bhot\b/.test(h)?h:h.replace('class="','class="hot ')},
+  btns:(...b)=>`<div class="a-btns">${b.join("")}</div>`,
+  card:inner=>`<div class="a-card">${inner}</div>`,
+  list:(rows,head="")=>`${head?`<p class="a-lhead">${head}</p>`:""}<div class="a-list">${rows.join("")}</div>`,
+  row:(left,right="",o={})=>`<div class="a-row"><span class="a-rl">${o.lead||""}<span>${left}${o.sub?`<small>${o.sub}</small>`:""}</span></span>${right!==""?`<span>${right}</span>`:""}</div>`,
+  field:(label,value)=>`<div class="a-field"><span class="a-label">${label}</span><span class="a-input">${value}</span></div>`,
+  badge:(t,tone="")=>`<span class="a-badge ${tone}">${t}</span>`,
+  nav:(title,back="")=>`<div class="a-nav">${back?`<span class="a-back">${back}</span>`:""}<p class="a-title">${title}</p></div>`,
+  push:(title,t)=>`<div class="a-push"><span class="a-mark">${LOOK.app.mark}</span><b>${title||LOOK.app.name}</b><small>now</small><p>${t}</p></div>`,
+  toast:t=>`<span class="a-toast">${t}</span>`,
+  seg:(items,on)=>`<div class="a-seg">${items.map(x=>`<span${x===on?' class="on"':""}>${x}</span>`).join("")}</div>`,
+  photo:(t="",cap="")=>`<div class="a-photo">${t}${cap?`<small>${cap}</small>`:""}</div>`,
+  avatar:t=>`<span class="a-av">${t}</span>`,
+  check:(on=true)=>`<span class="a-check${on?" on":""}">${on?"✓":""}</span>`,
+  bubble:(t,me=false)=>`<div class="a-bubble${me?" me":""}">${t}</div>`,
+  dialog:(title,t,...b)=>`<div class="a-dialog"><p class="a-h">${title}</p><p class="a-m">${t}</p>${b.length?UI.btns(...b):""}</div>`,
+  heading:t=>`<p class="a-h">${t}</p>`,
+  text:t=>`<p class="a-p">${t}</p>`,
+  note:t=>`<p class="a-m">${t}</p>`,
+  anno:(h,t)=>`<div class="anno"><b>${h}</b>${t}</div>`
+};
+Object.assign(UI,LOOK.ui||{});
+// data check: pure, so vrd.mjs check runs the same rules in Node. RENDER shows the result as the red bar.
+const problems=F=>{
+  if(!F||typeof F!=="object")return["FEATURE did not load. The console shows the error."];
+  const p=[],S=F.steps||[],CH=F.chapters||[],PLAT=Object.fromEntries((F.platforms||[]).map(x=>[x.id,x])),RL={},own=(o,k)=>Object.hasOwn(o,k);
+  const taken=id=>/^(all|changes|\d+)$/.test(String(id));
+  if(!themeOk)p.push("THEME did not load, so the screens use the neutral look. Check the THEME block.");
+  else[["color",theme.color],...["web","ios","android"].map(x=>[x+".color",theme[x]&&theme[x].color])].forEach(([at,c])=>["light","dark"].forEach(m=>
+    Object.entries((c&&c[m])||{}).forEach(([k,v])=>{if(!isColor(v))p.push(`THEME ${at}.${m}.${k} is "${v}": not a CSS color, so it paints nothing.`+
+      (/var\(/i.test(v)?" Write the value var() points to.":/^[\d.]+(deg)?\s/.test(v)?` A shadcn value goes in hsl(): "hsl(${v})".`:""))})));
+  ["title","product","version","author","date","headline","chapters","platforms","steps"].forEach(k=>{if(!F[k]||F[k].length===0)p.push(`${k} is missing.`)});
+  if(F.kicker)p.push("kicker is gone: the line above the headline is product, version, author and date. Set those and delete kicker.");
+  if(!F.tldr||!F.tldr.what)p.push("tldr.what is missing: one line on what we build.");
+  Object.keys(PLAT).forEach(id=>{if(taken(id))p.push(`Platform id "${id}" is a word the page uses: pick another.`)});
+  (F.roles||[]).forEach(r=>{if(!r||!r.id||!r.name){p.push("Each role needs an id and a name.");return}
+    if(own(RL,r.id))p.push(`Role ${r.id} is listed twice.`);if(own(PLAT,r.id)||taken(r.id))p.push(`Role id "${r.id}" is a platform id or a word the page uses: pick another.`);RL[r.id]=r});
+  if((F.tickets||[]).length||F.ticketBase)p.push("tickets and ticketBase are gone: a VRD is for the idea, so it has no tickets. Delete them.");
+  let last=0;
+  S.forEach((s,i)=>{const at=`Step ${i+1}`;
+    if(!CH[s.ch])p.push(`${at}: chapter ${s.ch} does not exist.`);else{if(s.ch<last)p.push(`${at}: steps must stay in chapter order.`);last=s.ch}
+    if(!s.title)p.push(`${at}: title is missing.`);
+    if(!s.see)p.push(`${at}: see is missing.`);
+    if(!s.v||!s.v[s.main])p.push(`${at}: main "${s.main}" has no view.`);
+    Object.entries(s.v||{}).forEach(([k,v])=>{const w=`${at}, ${k}`;
+      if(!PLAT[k])p.push(`${w}: platform "${k}" is not in platforms.`);
+      if(!v.who)p.push(`${w}: who is missing.`);
+      if((F.roles||[]).length&&!own(RL,v.role))p.push(v.role?`${w}: role "${v.role}" is not in roles.`:`${w}: role is missing.`);
+      if(typeof v.mock!=="function")p.push(`${w}: mock is not a function.`);
+      if((v.chg||[]).some(c=>typeof c!=="string"))p.push(`${w}: a change is one line of text now, with no status: write "text", not ["text","todo"].`)})});
+  (F.overlaps||[]).forEach((o,k)=>{const at=`Overlap ${k+1}`;
+    if(!o||!o.feature)p.push(`${at}: feature is missing.`);
+    if(!o||!o.what)p.push(`${at}: what is missing.`);
+    if(!o||(!o.plan&&!o.ask))p.push(`${at}: give a plan or an ask.`);
+    if(!o||!(o.steps||[]).length)p.push(`${at}: steps is empty.`);
+    ((o&&o.steps)||[]).forEach(n=>{if(!Number.isInteger(n)||!S[n-1])p.push(`${at}: step ${n} does not exist.`)})});
+  return p;
+};
+return{LOOK,esc,problems,frames:{web,ios,android,ext},UI};
+})();
+const{LOOK,esc}=VRD,{web,ios,android,ext}=VRD.frames;
+const{btn,hot,btns,card,list,row,field,badge,nav,push,toast,seg,photo,avatar,check,bubble,dialog,heading,text,note,anno}=VRD.UI;
+</script>
+
+<!-- FEATURE: the only block that changes per feature. Keep every text short: the screens carry the story.
+  steps[i].v.<platform> = {who, role, chg:["what changes", …], mock:()=>html}; main = the platform the Whole flow shows.
+  A view with no changes stays as today. Steps stay in chapter order. -->
+<script id="vrd-feature">
+const MENU=[["🍜","Pho bo","€12.50"],["🥢","Bun cha","€11.80"],["🍚","Com tam","€13.90"],["🥗","Papaya salad","€8.90"],["🥟","Spring rolls","€5.40"],["🧋","Iced tea","€3.20"]];
+const PEOPLE=[["MI","Mia","Com tam","€13.90"],["LE","Leo","Pho bo","€12.50"],["PR","Priya","Bun cha","€11.80"],["TO","Tom","Papaya salad, spring rolls","€14.30"]];
+const LINK="app.example/g/7QX2";
+const REST=cta=>`${nav("Pho Corner","Home")}${photo("🍜","Vietnamese · 25–35 min")}${cta}${list(MENU.slice(0,3).map(([e,n,p])=>row(n,p,{lead:avatar(e)})),"Popular")}`;
+const BANNER=card(`${heading("Lunch for the team?")}${note("Start a group order. Everyone adds their own food.")}${btns(hot("Start a group order"))}`);
+const SETUP=back=>`${nav("Group order",back)}${field("Restaurant","Pho Corner")}${field("Orders close at","11:30")}${field("Cap per person","€15")}${list([row("Who pays","Me, for everyone")])}${btns(hot("Start group order","primary",{wide:true}))}`;
+const GUEST=`<div class="a-rl">${avatar("MI")}<span><b>Mia's group order</b><br><span class="a-m">Pho Corner · closes 11:30</span></span></div>`;
+const CART=(alert="")=>`${alert}${nav("Group order","Pho Corner")}${list([...PEOPLE.slice(0,3).map(([a,n,d,p])=>row(n,p,{lead:avatar(a),sub:d})),row("Tom",badge("Adding…","warn"),{lead:avatar("TO")})],"€38.20 so far · closes 11:30")}${btns(hot("Check out now","secondary",{wide:true}))}`;
+const CHECKOUT=`${nav("Checkout","Group order")}${list([row("4 people · 5 dishes","€52.50"),row("Delivery","€2.99"),row("Tip","€3.00")],"Group order · Pho Corner")}${field("Deliver to","Office · 3rd floor")}${btns(hot("Pay €58.49","primary",{wide:true}))}`;
+const OWED=(nudge=hot)=>`${nav("Group order","Orders")}${card(`${heading("Delivered at 12:14")}${note("You paid €58.49. 3 people owe you for their food.")}`)}${list([row("Leo","Paid you",{lead:avatar("LE"),sub:"€12.50"}),row("Priya",badge("Owes €11.80","warn"),{lead:avatar("PR")}),row("Tom","Paid you",{lead:avatar("TO"),sub:"€14.30"})],"Who paid you back")}${btns(nudge("Nudge Priya","secondary",{wide:true}))}`;
+
+const FEATURE={
+title:"Group order",
+product:"Sample",version:"3",author:"Nora Lind",date:"11 Dec 2026",
+headline:"Order lunch for the whole team, and pay once",
+tldr:{why:"Office lunch is a mess: one person collects orders in the chat, types them in, pays, then chases everyone for money.",
+  what:"Mia starts a group order and shares a link. Coworkers add their own food, Mia pays once, and the app shows who owes what.",
+  scope:"Start in the iOS and Android apps · guests use a web link, no app, no account · one restaurant, one payment",
+  out:"Splitting the payment · paying back inside the app · more than one restaurant"},
+diagram:{alt:"Mia shares one link. Three coworkers add their lunch through the app. Pho Corner gets one order, and Mia pays once.",
+  nodes:[{av:"MI",label:"Mia shares",value:"1 link",note:"in the team chat"},{av:"S",k:"app",label:"through",value:"the app",note:"collects every order"},{av:"🍜",k:"other",ext:true,label:"Pho Corner gets",value:"1 order",note:"4 lunches, 1 payment"}],
+  branch:{from:1,av:"LE",label:"Coworkers add",value:"3 lunches",note:"from the link, no app"}},
+platforms:[{id:"web",name:"Web"},{id:"ios",name:"iOS"},{id:"android",name:"Android"},{id:"partner",name:"Restaurant tablet"},{id:"chat",name:"Team chat",external:true}],
+roles:[{id:"host",name:"Host",who:"Mia",av:"MI"},{id:"guest",name:"Guests",who:"Leo, Priya, Tom",av:"LE"},{id:"restaurant",name:"Restaurant",who:"Pho Corner",av:"🍜"}],
+chapters:[{name:"Mia starts it"},{name:"The team adds lunch"},{name:"Checkout"},{name:"Settle up"},{name:"What if…"},{name:"After v1"}],
+steps:[
+{ch:0,title:"Mia starts a group order",main:"ios",
+ see:"On the restaurant page, a new card offers a group order.",
+ behind:["The card shows on every restaurant that delivers to an office address.","Mia is the host: she pays, and she decides when the order closes."],
+ v:{ios:{who:"Mia in the iOS app",role:"host",chg:["A group order card on the restaurant page."],mock:()=>ios(REST(BANNER),{tab:"Home"})},
+   android:{who:"Mia in the Android app",role:"host",chg:["The same card."],mock:()=>android(REST(BANNER),{tab:"Home"})},
+   web:{who:"Mia on the web",role:"host",chg:[],
+     mock:()=>web("app.example/r/pho-corner",`${REST("")}${anno("Same as today","No group orders on the web in v1.")}`,{nav:"Restaurants"})}}},
+{ch:0,title:"Mia sets a deadline and a cap",main:"ios",
+ see:"The order closes at 11:30. Each person can spend up to €15.",
+ behind:["The deadline gives the restaurant one order, on time.","The cap protects Mia: she never pays more than she agreed to."],
+ v:{ios:{who:"Mia in the iOS app",role:"host",chg:["The deadline picker.","A cap per person."],mock:()=>ios(SETUP("Cancel"))},
+   android:{who:"Mia in the Android app",role:"host",chg:["Deadline and cap."],mock:()=>android(SETUP("Back"))}}},
+{ch:0,title:"Mia shares the link",main:"chat",
+ see:"She posts one link in the team chat. The preview shows the restaurant and the deadline.",
+ behind:["The preview comes from tags on the guest page, so it works in any chat app."],
+ v:{chat:{who:"The team chat",role:"guest",chg:["A link preview: restaurant, host and deadline."],
+     mock:()=>ext("Team chat · #lunch",`${note("Today 10:42")}${bubble("Pho for lunch? Add yours by 11:30 🍜",true)}${card(`${photo("🍜")}<b>Mia's group order · Pho Corner</b><br><span class="a-m">Closes 11:30 · ${LINK}</span>`)}`,{phone:true})},
+   ios:{who:"Mia in the iOS app",role:"host",chg:["Share the link."],
+     mock:()=>ios(`${nav("Group order","Pho Corner")}${card(`${heading("Your group order is open")}${note("Closes at 11:30 · up to €15 a person")}${field("Link",LINK)}${btns(hot("Share link"))}`)}`)}}},
+{ch:1,title:"Leo opens the link",main:"web",
+ see:"The link opens a page in his browser. He types his name. No app, no account.",
+ behind:["The link is the key. Anyone with it can add food until 11:30.","The app keeps Leo's name for this order only."],
+ v:{web:{who:"Leo in his browser",role:"guest",chg:["A guest page: no app, no account.","It shows the €15 cap before Leo picks."],
+   mock:()=>web(LINK,`${GUEST}${heading("Add your lunch")}${field("Your name","Leo")}${note("Mia pays. You owe her for your food, up to €15.")}${btns(hot("Choose food","primary",{wide:true}))}`,{phone:true})}}},
+{ch:1,title:"Leo adds his lunch",main:"web",
+ see:"He picks from the menu. The total shows what is left of his €15.",
+ v:{web:{who:"Leo in his browser",role:"guest",chg:["Pick food from the menu.","The total shows what is left of the cap."],
+   mock:()=>web(LINK,`${nav("Pho Corner","Mia's order")}${list(MENU.map(([e,n,p],k)=>row(n,k===0?badge("Added","primary"):p,{lead:avatar(e)})))}${card(row("<b>Your lunch: €12.50</b>","€2.50 left"))}${btns(hot("Add to Mia's order","primary",{wide:true}))}`,{phone:true})}}},
+{ch:1,title:"Mia watches the cart fill up",main:"ios",
+ see:"Each lunch shows up under its person's name. Mia gets a push when someone adds food.",
+ facts:[["People","4"],["Dishes","5"],["Food","€52.50"]],
+ v:{ios:{who:"Mia in the iOS app",role:"host",chg:["The group cart, by person.","A push when someone adds food."],mock:()=>ios(CART(push("","Leo added Pho bo to your group order.")))},
+   android:{who:"Mia in the Android app",role:"host",chg:["The group cart, by person.","The cart updates live while it is open."],mock:()=>android(CART())}}},
+{ch:2,title:"Mia pays once",main:"ios",
+ see:"At 11:30 the order closes. Mia pays for everyone in one checkout.",
+ behind:["After 11:30 no one can add food.","Checkout and payment work as they do today."],
+ v:{ios:{who:"Mia in the iOS app",role:"host",chg:["The order closes at 11:30 and tells Mia.","Checkout reads the group cart."],
+     mock:()=>ios(`${push("Your group order closed","4 people · 5 dishes · €52.50")}${CHECKOUT}`)},
+   android:{who:"Mia in the Android app",role:"host",chg:["Checkout reads the group cart."],mock:()=>android(CHECKOUT)}}},
+{ch:2,title:"Pho Corner gets one order",main:"partner",
+ see:"The kitchen tablet shows one order, grouped by person.",
+ behind:["The restaurant sees first names only."],
+ v:{partner:{who:"Pho Corner's kitchen tablet",role:"restaurant",chg:["One order, grouped by person.","A name label for each bag."],
+   mock:()=>web("partners.app.example/orders/4821",`${nav("Order #4821","Orders")}${note(badge("Group order · 4 people","primary"))}${list(PEOPLE.map(([a,n,d])=>row(d,n,{lead:avatar(a)})),"One bag per person")}${btns(hot("Accept order"),btn("Call Mia","secondary"))}`,{nav:"Orders",items:["Orders","Menu","Payouts"]})}}},
+{ch:3,title:"Who owes what",main:"ios",
+ see:"Each guest sees what they owe Mia. Mia sees who paid her back.",
+ behind:["Guests pay Mia back their own way, then tick <i>I paid</i>.","The app moves no money between people in v1."],
+ q:"Guests have no app. How does a nudge reach Priya: a text, an email, or nothing?",qWho:"Product",
+ v:{ios:{who:"Mia in the iOS app",role:"host",chg:["Who paid Mia back.","A Nudge button."],mock:()=>ios(OWED(),{tab:"Orders"})},
+   web:{who:"Leo in his browser",role:"guest",chg:["What Leo owes, after checkout.","An I paid button."],
+     mock:()=>web(LINK,`${GUEST}${card(`${heading("Mia paid. You owe her €12.50.")}${note("For your Pho bo. Pay her back your usual way.")}`)}${btns(hot("I paid Mia back","primary",{wide:true}))}`,{phone:true})},
+   android:{who:"Mia in the Android app",role:"host",chg:["Who paid Mia back."],mock:()=>android(OWED(btn),{tab:"Orders"})}}},
+{ch:4,title:"What if Priya is late?",main:"web",
+ see:"She opens the link at 11:34. The order is closed, and the page says so.",
+ behind:["In v1 Mia cannot reopen an order."],
+ v:{web:{who:"Priya in her browser",role:"guest",chg:["A closed page for late guests."],
+   mock:()=>web(LINK,`${GUEST}${card(`${heading("This order closed at 11:30")}${note("Mia already paid. Ask her to add you next time.")}`)}${btns(hot("Order just for me","secondary",{wide:true}))}`,{phone:true})}}},
+{ch:4,title:"What if Leo goes over €15?",main:"web",
+ see:"The cart stops him. He removes something, or he cannot add his lunch.",
+ v:{web:{who:"Leo in his browser",role:"guest",chg:["The cap blocks the order until Leo is under it."],
+   mock:()=>web(LINK,`${nav("Pho Corner","Mia's order")}${list([row("Pho bo","€12.50",{lead:avatar("🍜")}),row("Spring rolls","€5.40",{lead:avatar("🥟")})],"Your lunch")}${card(row("<b>€17.90</b>",badge("€2.90 over the cap","bad")))}${btns(hot("Remove spring rolls","secondary",{wide:true}))}${note("Mia set a cap of €15 a person.")}`,{phone:true})}}},
+{ch:5,title:"Later: repeat last Friday's order",main:"ios",
+ see:"After v1, Mia can start last week's group order again in one tap.",
+ v:{ios:{who:"Mia in the iOS app",role:"host",chg:["Repeat a group order."],
+   mock:()=>ios(`${nav("Orders")}${card(`<div class="a-rl">${avatar("🔁")}<span><b>Last Friday: Pho Corner</b><br><span class="a-m">4 people · €52.50</span></span></div>${btns(btn("Repeat for the team"))}`)}${anno("After v1","Repeat a group order in one tap.")}`,{tab:"Orders"})}}}
+],
+overlaps:[
+  {feature:"The cart",steps:[1,6],what:"The app has one cart per person. Mia may already have food in hers.",plan:"The group order gets its own cart. Mia's cart stays as it was."},
+  {feature:"Promo codes",steps:[7],what:"Checkout takes one promo code per order.",plan:"Mia's code counts for the whole order. Guests cannot add one."},
+  {feature:"Order again",steps:[12],what:"Each past order on the Orders tab has an Order again button.",ask:"On a group order, does it repeat Mia's lunch only, or the whole group?",who:"Product"}],
+decisions:[
+  ["Guest account","None: the link is enough","Coworkers just want lunch. A sign-up loses them."],
+  ["Who pays","The host, for everyone","One payment, one delivery, one tip."],
+  ["Paying back","Outside the app in v1","Moving money between people is a big build."],
+  ["Cap","A hard limit per person","The host never pays more than she agreed to."],
+  ["Deadline","The host sets it; the cart locks","The restaurant needs one order, on time."],
+  ["Where it starts","The apps only in v1","Most group orders start on a phone."]],
+later:["Split the payment at checkout","More than one restaurant per order"],
+questions:[
+  ["Delivery and tip","Split them between the guests, or does the host pay them?","Product"],
+  ["Allergies","Show each guest's allergy note to the restaurant?","Restaurants"]],
+};
+</script>
+
+<!-- RENDER: draws the page from FEATURE. Never edit it. -->
+<script id="vrd-render">
+"use strict";
+render:{
+const $=q=>document.querySelector(q);
+let F;try{F=FEATURE}catch(e){}
+const probs=VRD.problems(F);
+if(probs.length){probs.forEach(p=>console.error("VRD:",p));$("#probs").innerHTML=`<div class="probs"><b>This VRD has ${probs.length} data problem${probs.length>1?"s":""}</b><ul>${probs.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`}
+if(!F||typeof F!=="object")break render;
+const S=F.steps||[],CH=F.chapters||[],PL=F.platforms||[];
+const PLAT=Object.fromEntries(PL.map(p=>[p.id,p]));
+const TABS=[["all","Whole flow"],...PL.filter(p=>!p.external).map(p=>[p.id,p.name])];
+const TNAME=Object.fromEntries(TABS),isTab=k=>Object.hasOwn(TNAME,k);
+const ROLES=(F.roles||[]).filter(r=>r&&r.id),RL=Object.fromEntries(ROLES.map(r=>[r.id,r])),isRole=k=>Object.hasOwn(RL,k);
+
+
+// the view a step shows for a tab and a role; the Whole flow shows main, or else the first view of that role
+const pkOf=(s,t=tab,r=rl)=>{const v=s.v||{},ok=k=>!!(v[k]&&PLAT[k]&&(!r||v[k].role===r));return t!=="all"?(ok(t)?t:""):ok(s.main)?s.main:r?PL.map(p=>p.id).find(ok)||"":""};
+const has=(s,t,r)=>!!pkOf(s,t,r);
+const plain=h=>h.replace(/<[^>]+>/g,"");
+const nm=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+const draw=v=>{try{return v.mock()}catch(e){console.error("VRD: a mock failed:",e);return `<div class="mockerr">This mock failed: ${e.message}</div>`}};
+const shot=v=>`<div class="shot">${draw(v)}</div>`;
+const isPhone=sh=>!!(sh&&sh.querySelector(":scope>[data-frame=phone]"));
+const allChg=S.flatMap((s,i)=>Object.entries(s.v||{}).flatMap(([p,v])=>(v.chg||[]).map(text=>({i,p,text}))));
+const split=t=>{const m=t.match(/^(.*?\?)\s+([\s\S]*)$/);return m?[m[1],m[2]]:[t,""]};
+const OV=(F.overlaps||[]).filter(Boolean),ovOf=i=>OV.filter(o=>(o.steps||[]).includes(i+1));
+const qs=[...S.map((s,i)=>s.q?{i,head:split(s.q)[0],body:split(s.q)[1],who:s.qWho||"Team"}:null).filter(Boolean),...(F.questions||[]).map(([head,body,who])=>({head,body,who}))];
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const PLAYI='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5l9 5.5-9 5.5z" fill="currentColor"/></svg>';
+const PAUSEI='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5h3v11H3zM8 1.5h3v11H8z" fill="currentColor"/></svg>';
+let tab="all",rl="",cur=0,playing=false,ended=false,timer=0;
+const avail=(r=rl)=>S.map((s,i)=>has(s,tab,r)?i:-1).filter(i=>i>=0);
+// play as a person: one button per role, like picking a player; a journey is that role's screens across every platform
+const multi=ROLES.length>1,avOf=r=>esc(r.av||String(r.who||r.name).trim().slice(0,2).toUpperCase());
+const jLen=r=>S.filter(s=>has(s,"all",r)).length;
+const pbtn=r=>{const R=RL[r];return `<button type="button" class="pb${r?"":" all"}" data-play="${esc(r)}"${r?"":' id="watch"'}><span class="av">${r?avOf(R):PLAYI}</span><span><b>${r?esc(R.name):"Whole flow"}</b><small>${r&&R.who?esc(R.who)+" · ":""}${nm(jLen(r),"screen")}</small></span></button>`};
+
+// hero: headline beside a picture of what flows where
+document.title=F.title;
+const D=F.diagram||{nodes:[]};
+const node=(d,style,cls="")=>`<div class="dn ${d.ext?"ext":""} ${cls}" style="${style}"><span class="av k-${d.ext?"ext":d.k||"person"}">${d.av}</span><span class="dl">${d.label}</span><b>${d.value}</b>${d.note?`<small>${d.note}</small>`:""}</div>`;
+let dia=`<div class="dia" role="img" aria-label="${esc(D.alt)}" style="grid-template-columns:${D.nodes.map(()=>"minmax(0,1fr)").join(" 34px ")}">`;
+D.nodes.forEach((d,k)=>{dia+=node(d,`grid-row:1;grid-column:${k*2+1};order:${k*10}`);if(k<D.nodes.length-1)dia+=`<span class="darr" style="grid-row:1;grid-column:${k*2+2};order:${k*10+8}"></span>`});
+if(D.branch){const c=D.branch.from*2+1,o=D.branch.from*10;dia+=`<span class="ddown" style="grid-row:2;grid-column:${c};order:${o+3}"></span>`+node(D.branch,`grid-row:3;grid-column:${c};order:${o+4}`,"br")}
+dia+="</div>";
+// above the headline: product · version · author · date
+const meta=[F.product,/^\d/.test(F.version||"")?"v"+F.version:F.version,F.author,F.date].filter(Boolean).map(x=>esc(String(x))).join(" · ");
+// TL;DR: the author's four lines
+const T=F.tldr||{};
+const showWork=!!(allChg.length||(F.later||[]).length);
+const tl=[["Why",T.why],["What",T.what],["In scope",T.scope],["Not now",T.out]].filter(r=>r[1]);
+$("#hero").innerHTML=`<div><p class="kick">${meta}</p><h1>${F.headline}</h1>${tl.length?`<section class="tldr" aria-labelledby="tlh"><h2 id="tlh">TL;DR</h2><dl>${tl.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></section>`:""}${multi?`<div class="playbox"><p class="playh">Play the flow as</p><div class="play">${["",...ROLES.map(r=>r.id)].filter(r=>jLen(r)).map(pbtn).join("")}</div></div>`:""}<div class="acts">${multi?"":`<button type="button" class="cb dark" id="watch" data-play="">${PLAYI}Watch the flow</button>`}${showWork?`<button type="button" class="cb" id="openWork">All changes</button>`:""}</div></div>${D.nodes.length?dia:""}`;
+
+// storyboard
+const tabsEl=$("#tabs"),board=$("#board");
+tabsEl.innerHTML=TABS.map(([k,n])=>`<button type="button" role="tab" data-t="${esc(k)}" aria-controls="board" aria-selected="false">${esc(n)}</button>`).join("");
+function counts(){
+  tabsEl.querySelectorAll("button").forEach(b=>{const t=b.dataset.t;b.hidden=!S.some(s=>has(s,t,""));b.setAttribute("aria-selected",String(t===tab))});
+}
+const root=document.documentElement,darkNow=()=>root.dataset.scheme?root.dataset.scheme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+$("#legend").innerHTML=(PL.some(p=>p.external)?`<span><i class="lx"></i>Not built by us</span>`:"")+`<button type="button" class="lk" id="scheme"></button>`;
+const schemeBtn=$("#scheme"),schemeLabel=()=>{schemeBtn.textContent=darkNow()?"☀ Light mode":"☾ Dark mode"};
+schemeBtn.addEventListener("click",()=>{root.dataset.scheme=darkNow()?"light":"dark";schemeLabel()});schemeLabel();
+function scard(i){
+  const s=S[i],pk=pkOf(s,tab,""),v=s.v[pk],P=PLAT[pk],same=!(v.chg||[]).length;
+  const flags=(P.external?`<span class="flag ext">${esc(P.name)}</span>`:"")+(s.q?`<span class="flag fq">Open question</span>`:"")+(ovOf(i).length?`<span class="flag fo">Overlap</span>`:"")+(same?`<span class="flag ext">No change</span>`:"");
+  return `<article class="sc"><div class="thumb" inert>${shot(v)}</div>${flags?`<div class="flags">${flags}</div>`:""}<div class="cap"><span class="num">${i+1}</span><span class="ct"><b>${s.title}</b><small>${v.who}</small></span></div><div class="pnote"><p>${s.see}</p><ul>${(v.chg||[]).map(c=>`<li>${c}</li>`).join("")}</ul></div><button type="button" class="cover" data-i="${i}" aria-label="Open step ${i+1}: ${esc(plain(s.title||""))}"></button></article>`;
+}
+function fitShot(sh,bw,bh,max){sh.style.zoom=1;const w=sh.offsetWidth,h=sh.offsetHeight;if(w&&h)sh.style.zoom=Math.min(bw/w,bh/h,max)}
+function fitAll(){
+  const th=[...board.querySelectorAll(".thumb")],sh=th.map(t=>t.firstElementChild);
+  sh.forEach(s=>s.style.zoom=1);
+  const m=sh.map((s,k)=>[s.offsetWidth,s.offsetHeight,th[k].clientWidth-24,th[k].clientHeight-24]);
+  sh.forEach((s,k)=>{const[w,h,bw,bh]=m[k];if(w&&h)s.style.zoom=Math.min(bw/w,bh/h,1)});
+}
+function renderBoard(){
+  const a=avail(""),ch=allChg.filter(x=>x.p===tab);
+  $("#flowSub").innerHTML=tab==="all"?`${nm(a.length,"screen")}. Click one to open it.`:`${TNAME[tab]}: ${nm(a.length,"screen")}, ${nm(ch.length,"change")}.`;
+  board.innerHTML=CH.map((c,k)=>{const idx=a.filter(i=>S[i].ch===k);return idx.length?`<div class="chap"><h3 class="chh">${c.name}</h3><div class="grid">${idx.map(scard).join("")}</div></div>`:""}).join("");
+  fitAll();
+}
+function setTab(t,hash=true){
+  tab=t;
+  counts();renderBoard();
+  if(hash)setHash(loc());
+}
+// hash: #<tab>[/<role>][/<step>], like #all/guest/4 (the guests' journey); #changes opens All changes
+const loc=n=>[tab,rl,n].filter(Boolean).join("/");
+function setHash(h){try{history.replaceState(null,"","#"+h)}catch(e){}}
+function reveal(i,p){
+  const s=S[i],t=p&&isTab(p)&&s.v[p]?p:p&&s.v&&s.v[p]?"all":has(s)?tab:"all";
+  if(rl&&(p&&s.v&&s.v[p]?s.v[p].role!==rl:!has(s,t)))rl="";
+  setTab(t);show(i);
+}
+
+// viewer: one screen large, with short notes
+const dlg=$("#viewer"),vStage=$("#vStage"),vScreen=$("#vScreen"),vNotes=$("#vNotes"),vPrev=$("#vPrev"),vNext=$("#vNext"),vPlay=$("#vPlay");
+function fitView(){
+  const sh=vScreen.firstElementChild;if(!sh)return;
+  if(!isPhone(sh)){sh.style.zoom="";return}
+  const stacked=matchMedia("(max-width:820px)").matches;
+  const cs=getComputedStyle(vStage),px=parseFloat(cs.paddingLeft)*2+8,py=parseFloat(cs.paddingTop)*2+8;
+  fitShot(sh,vStage.clientWidth-px,stacked?innerHeight*.62:vStage.clientHeight-py,1.25);
+}
+const vBar=(k,n)=>{$("#vWho").innerHTML=rl?`<span class="av">${avOf(RL[rl])}</span><b>${esc(RL[rl].name)}</b>`:"";$("#vProg").innerHTML=Array.from({length:n},(_,j)=>`<i class="${j<k?"done":j===k?"on":""}"></i>`).join("")};
+function show(i){
+  cur=i;ended=false;
+  const s=S[i],pk=pkOf(s),v=s.v[pk],P=PLAT[pk],a=avail(),k=a.indexOf(i);
+  $("#vCount").innerHTML=`<b>${k+1}</b> of ${a.length} · ${CH[s.ch]?.name||""}`;vBar(k,a.length);
+  const tag=$("#vTag");tag.className="tag "+(P.external?"ext":"ours");
+  tag.textContent=P.external?`${P.name} · not built by us`:`${P.name} screen`;
+  vScreen.innerHTML=shot(v);
+  const others=Object.keys(s.v).filter(x=>x!==pk&&PLAT[x]&&!PLAT[x].external);
+  vNotes.innerHTML=`<h2 id="vTitle">${s.title}</h2><p class="see">${s.see}</p>`+
+    `<div class="chg"><h3>${esc(P.external?P.name:"What changes on "+P.name)}</h3>${(v.chg||[]).length?v.chg.map(c=>`<div class="cr">${c}</div>`).join(""):`<div class="cr">Nothing: it stays as today.</div>`}</div>`+
+    (s.facts?`<div class="facts">${s.facts.map(([x,y])=>`<span>${x}</span><b>${y}</b>`).join("")}${s.factsNote?`<small>${s.factsNote}</small>`:""}</div>`:"")+
+    (s.q?`<div class="q"><b>Open question</b>${s.q}</div>`:"")+
+    ovOf(i).map(o=>`<div class="q ovq"><b>Overlaps with ${o.feature}</b>${o.what} ${o.ask?`<i>Open:</i> ${o.ask}`:`<i>Plan:</i> ${o.plan||""}`}</div>`).join("")+
+    (s.behind&&s.behind.length?`<details class="how"><summary>How it works</summary><ul>${s.behind.map(b=>`<li>${b}</li>`).join("")}</ul></details>`:"")+
+    (others.length?`<p class="also">Also on: ${others.map(x=>`<button type="button" data-t="${esc(x)}">${esc(PLAT[x].name)}</button>`).join("")}</p>`:"");
+  vNotes.scrollTop=0;
+  vPrev.disabled=k<=0;vNext.disabled=false;vNext.textContent=k>=a.length-1?"Finish":"Next";
+  if(!dlg.open)dlg.showModal();
+  setHash(loc(i+1));
+  fitView();
+}
+const step=d=>{const a=avail();if(ended){if(d<0&&a.length)show(a[a.length-1]);return}const n=a[a.indexOf(cur)+d];if(n!==undefined)show(n);else if(d>0)finish()};
+const setPlay=on=>{playing=on;vPlay.innerHTML=on?PAUSEI+"Pause":PLAYI+"Play";vPlay.setAttribute("aria-pressed",String(on));clearTimeout(timer);if(on)timer=setTimeout(tick,4500)};
+function tick(){
+  if(!playing)return;
+  const a=avail(),n=a[a.indexOf(cur)+1],go=()=>{if(n===undefined)finish();else{show(n);timer=setTimeout(tick,4500)}};
+  const h=vScreen.querySelector(".hot");
+  if(h&&!reduce){h.classList.add("press");timer=setTimeout(go,320)}else go();
+}
+function playAs(r){
+  if(wdlg.open)wdlg.close();
+  rl=isRole(r)?r:"";tab="all";counts();renderBoard();
+  const a=avail();if(a.length){show(a[0]);setPlay(true)}
+}
+// the end of a journey: who it was, then the other people to play next
+function finish(){
+  setPlay(false);ended=true;
+  const a=avail(),R=rl?RL[rl]:null,next=["",...ROLES.map(r=>r.id)].filter(r=>r!==rl&&jLen(r));
+  $("#vCount").innerHTML=`<b>Done</b> · ${nm(a.length,"screen")}`;vBar(a.length,a.length);
+  const tag=$("#vTag");tag.className="tag ours";tag.textContent=R?"Journey done":"Flow done";
+  vScreen.innerHTML=`<div class="endc"><span class="av">${R?avOf(R):"✓"}</span><p class="kick">${R?"Journey done":"That was the whole flow"} ✓</p><h2>${R?esc(R.name):F.title}</h2><p>${R&&R.who?esc(R.who)+" · ":""}${nm(a.length,"screen")}</p>${multi&&next.length?`<p class="playh">Play next as</p><div class="play">${next.map(pbtn).join("")}</div>`:""}</div>`;
+  vNotes.innerHTML=`<h2 id="vTitle">${R?`${esc(R.name)}: the journey`:"The flow"}</h2><ol class="recap">${a.map(i=>`<li><button type="button" data-i="${i}">${S[i].title}</button></li>`).join("")}</ol>`;
+  vNotes.scrollTop=0;vPrev.disabled=!a.length;vNext.disabled=true;vNext.textContent="Next";vPlay.innerHTML=PLAYI+"Play again";
+  setHash(loc());fitView();
+}
+const manual=d=>{setPlay(false);step(d)};
+vPrev.addEventListener("click",()=>manual(-1));
+vNext.addEventListener("click",()=>manual(1));
+vPlay.addEventListener("click",()=>{if(ended)playAs(rl);else setPlay(!playing)});
+$("#vClose").addEventListener("click",()=>dlg.close());
+dlg.addEventListener("close",()=>{setPlay(false);ended=false;rl="";setHash(loc());board.querySelector(`.cover[data-i="${cur}"]`)?.focus()});
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){manual(1);e.preventDefault()}else if(e.key==="ArrowLeft"){manual(-1);e.preventDefault()}});
+vScreen.addEventListener("click",e=>{if(e.target.closest(".hot"))manual(1)});
+vNotes.addEventListener("click",e=>{const b=e.target.closest(".also button");if(b){setPlay(false);reveal(cur,b.dataset.t)}const r=e.target.closest(".recap button");if(r)show(+r.dataset.i)});
+board.addEventListener("click",e=>{const b=e.target.closest(".cover");if(b){setPlay(false);show(+b.dataset.i)}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-play]");if(b){e.preventDefault();playAs(b.dataset.play)}});
+tabsEl.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.t)});
+tabsEl.addEventListener("keydown",e=>{
+  if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;
+  const bs=[...tabsEl.querySelectorAll("button:not([hidden])")],k=bs.findIndex(b=>b.dataset.t===tab);
+  const n=bs[(k+(e.key==="ArrowRight"?1:-1)+bs.length)%bs.length];n.focus();setTab(n.dataset.t);e.preventDefault();
+});
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{fitAll();if(dlg.open)fitView()},120)});
+if(document.fonts)document.fonts.ready.then(()=>{fitAll();if(dlg.open)fitView()});
+
+// All changes, decisions, questions
+$("#dec").innerHTML=(F.decisions||[]).map(([a,b,why])=>`<div class="tile"${why?` title="${esc(plain(why))}"`:""}><span>${a}</span><b>${b}</b></div>`).join("");
+$("#qs").innerHTML=qs.map(q=>`<details class="qd"><summary><span class="qt">${q.head}</span><span class="qw">${q.who||""}</span></summary><div class="qb">${q.body}${q.i!=null?`<button type="button" data-i="${q.i}">See screen ${q.i+1}</button>`:""}</div></details>`).join("");
+const wdlg=$("#workDlg");
+const openWork=()=>{if(!showWork)return;if(dlg.open)dlg.close();if(!wdlg.open)wdlg.showModal();setHash("changes")};
+$("#workClose").addEventListener("click",()=>wdlg.close());
+wdlg.addEventListener("click",e=>{if(e.target===wdlg)wdlg.close()});
+wdlg.addEventListener("close",()=>{if(!dlg.open){setHash(loc());$("#openWork")?.focus()}});
+document.addEventListener("click",e=>{if(e.target.closest('#openWork')){e.preventDefault();openWork()}});
+// All changes: every change line, per platform, then the ideas for later
+{
+  const wk=c=>`<li><button type="button" class="wk" data-i="${c.i}" data-p="${esc(c.p)}">${c.text}</button></li>`;
+  const col=(n,k,html)=>k?`<div class="col"><h3>${n}<span>${k}</span></h3>${html}</div>`:"";
+  $("#kan").innerHTML=PL.map(P=>{const cs=allChg.filter(c=>c.p===P.id);return col(esc(P.name),cs.length,`<ul class="wks">${cs.map(wk).join("")}</ul>`)}).join("")+col("Later",(F.later||[]).length,(F.later||[]).map(x=>`<div class="lt">${x}</div>`).join(""));
+  $("#kan").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;wdlg.close();reveal(+b.dataset.i,b.dataset.p)});
+}
+$("#decisions").hidden=!(F.decisions||[]).length;$("#questions").hidden=!qs.length;
+$("#qs").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)reveal(+b.dataset.i)});
+$("#ovs").innerHTML=OV.map(o=>`<div class="ov"><p class="ovh"><span>Overlaps with</span><b>${o.feature}</b></p><p>${o.what}</p>${o.ask?`<p class="ovp ask"><b>Open</b>${o.ask}${o.who?` <span class="qw">${esc(o.who)}</span>`:""}</p>`:`<p class="ovp"><b>Plan</b>${o.plan||""}</p>`}<p class="ovl">${(o.steps||[]).filter(n=>S[n-1]).map(n=>`<button type="button" data-i="${n-1}">See screen ${n}</button>`).join("")}</p></div>`).join("");
+$("#overlaps").hidden=!OV.length;
+$("#ovs").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)reveal(+b.dataset.i)});
+
+setPlay(false);
+const parts=location.hash.slice(1).split("/"),h=parts[0],r0=parts.find(isRole),n=parts.find(x=>/^\d+$/.test(x));
+if(r0)rl=r0;
+if(isTab(h)&&S.some(s=>has(s,h))){setTab(h,false);if(h!=="all"||rl)requestAnimationFrame(()=>$("#flow").scrollIntoView())}else setTab("all",false);
+if(n&&S[n-1]&&has(S[n-1]))show(n-1);else if(rl&&avail().length)show(avail()[0]);
+if(h==="changes")openWork();
+}
+</script>
+</body>
+</html>
